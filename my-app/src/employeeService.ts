@@ -15,6 +15,18 @@ const employeeService = {
     }
   },
 
+    getImage: async (fileName: string): Promise<Blob> => {
+    try {
+      const response = await api.get<Blob>(`/${EMPLOYEE_BASE}/images/${fileName}`, {
+        responseType: 'blob', // important for getting binary image data
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching image:', error);
+      throw error;
+    }
+  },
+
   // Create employee (multipart/form-data)
   createEmployee: async (employee: Employee): Promise<Employee> => {
     console.log('Creating employee:', employee);

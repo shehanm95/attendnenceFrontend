@@ -1,35 +1,27 @@
+// AddressDTO interface
 export interface Address {
-  id?: number;
+  id?: number;           // optional, since it might not be sent initially
   street?: string;
   city?: string;
   state?: string;
   postalCode?: string;
 }
 
+// Employee interface
 export interface Employee {
   id?: number;
-
-  // Personal Information
-  firstName: string;
-  lastName: string;
+  firstName?: string;
+  lastName?: string;
   personalPhone?: string;
   personalEmail?: string;
   emergencyContactName?: string;
   emergencyContactPhone?: string;
-
-  // Multipart image file (optional for create/update)
-  profilePicture?: File | null;
-
-  // Addresses
+  profilePicture?: File | null;  // file upload, optional
   permanentAddress?: Address;
   currentAddress?: Address;
-
-  // Only file name stored on backend
-  profilePicturePath?: string;
-
-  // Official Info (view-only, not sent on creation usually)
-  officialEmail?: string;
-  officialPhone?: string;
+  profilePicturePath?: string;   // file name only, probably returned from backend
+  officialEmail?: string;        // view-only, might come from backend
+  officialPhone?: string;        // view-only
   designation?: string;
   department?: string;
 }
