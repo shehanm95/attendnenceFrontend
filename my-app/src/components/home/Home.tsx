@@ -1,17 +1,26 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import CreateProfile from '../profile/CreateProfile';
-import './home.css'; // Optional: for minor custom styles
+import employeeService from '../../employeeService';
+import type { Employee } from '../../types/Employee'; // adjust path as needed
+import './home.css';
 
 const Home: React.FC = () => {
-  const [activeCreateProfileWindow, setActiveCreateProfileWindow] = React.useState(false);
-  const [employee, setEmployee] = React.useState(null);
+  const [activeCreateProfileWindow, setActiveCreateProfileWindow] = useState(false);
+  const [employee, setEmployee] = useState<Employee | null>(null);
 
   useEffect(() => {
-    // get try to get id 0 employee
-  }, []);
+    // Fetch employee with ID 0 on mount
+    const fetchEmployee = async () => {
+      try {
+        const data = await employeeService.getEmployeeById(0);
+        setEmployee(data);
+      } catch (error) {
+        console.log('No employee found with ID 0');
+      }
+    };
 
-  // Dummy user placeholder
-  const user = null; // remove this and use Employee
+    fetchEmployee();
+  }, []);
 
   return (
     <div className="container-fluid p-0">
@@ -22,14 +31,16 @@ const Home: React.FC = () => {
 
       {/* ✅ Main Content */}
       <main className="d-flex flex-column align-items-center mt-4 px-3">
-        {user ? (
+        {employee ? (
           <div className="text-center">
             <img
-              src="/placeholder-profile.png"
+              src={employee.profilePicturePath ? `/uploads/${employee.profilePicturePath}` : '/placeholder-profile.png'}
               alt="Profile"
               className="rounded-circle mb-3 profile-image"
             />
-            <h2 className="h5">Welcome, John Doe</h2>
+            <h2 className="h5">
+              Welcome, {employee.firstName} {employee.lastName}
+            </h2>
           </div>
         ) : (
           <div className="text-center">

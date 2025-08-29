@@ -5,48 +5,27 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import employeeService from '../../employeeService';
 import type { Employee } from '../../types/Employee';
 
-
-
 const employeeSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
-  personalPhone: z
-    .string()
-    .regex(/^\d{10}$/, 'Phone must be 10 digits')
-    .optional()
-    .or(z.literal('')),
-  personalEmail: z
-    .string()
-    .email('Invalid email address')
-    .optional()
-    .or(z.literal('')),
+  personalPhone: z.string().regex(/^\d{10}$/, 'Phone must be 10 digits').optional().or(z.literal('')),
+  personalEmail: z.string().email('Invalid email address').optional().or(z.literal('')),
   emergencyContactName: z.string().optional(),
-  emergencyContactPhone: z
-    .string()
-    .regex(/^\d{10}$/, 'Emergency phone must be 10 digits')
-    .optional()
-    .or(z.literal('')),
+  emergencyContactPhone: z.string().regex(/^\d{10}$/, 'Emergency phone must be 10 digits').optional().or(z.literal('')),
   designation: z.string().min(1, 'Designation is required'),
   department: z.string().min(1, 'Department is required'),
-
-  // Address (optional but structure enforced if provided)
-  permanentAddress: z
-    .object({
-      street: z.string().optional(),
-      city: z.string().optional(),
-      state: z.string().optional(),
-      postalCode: z.string().optional(),
-    })
-    .optional(),
-  currentAddress: z
-    .object({
-      street: z.string().optional(),
-      city: z.string().optional(),
-      state: z.string().optional(),
-      postalCode: z.string().optional(),
-    })
-    .optional(),
-
+  permanentAddress: z.object({
+    street: z.string().optional(),
+    city: z.string().optional(),
+    state: z.string().optional(),
+    postalCode: z.string().optional(),
+  }).optional(),
+  currentAddress: z.object({
+    street: z.string().optional(),
+    city: z.string().optional(),
+    state: z.string().optional(),
+    postalCode: z.string().optional(),
+  }).optional(),
   profilePicture: z.any().optional(),
 });
 
@@ -56,7 +35,6 @@ const CreateProfile: React.FC = () => {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<EmployeeFormValues>({
     resolver: zodResolver(employeeSchema),
@@ -68,7 +46,6 @@ const CreateProfile: React.FC = () => {
         ...data,
         profilePicture: data.profilePicture?.[0] || null,
       };
-
       const created = await employeeService.createEmployee(employeeData);
       console.log('Employee created:', created);
       alert('Employee created successfully!');
@@ -78,54 +55,86 @@ const CreateProfile: React.FC = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} style={{ maxWidth: '600px', margin: 'auto' }}>
-      <h2>Create Employee</h2>
+    <form onSubmit={handleSubmit(onSubmit)} className="p-4 border rounded shadow-sm bg-white">
+      <h2 className="mb-4 text-center">Create Employee</h2>
 
-      <label>First Name*</label>
-      <input {...register('firstName')} />
-      {errors.firstName && <p>{errors.firstName.message}</p>}
+      <div className="row">
+        <div className="col-md-6 mb-3">
+          <label className="form-label">First Name*</label>
+          <input className="form-control" {...register('firstName')} />
+          {errors.firstName && <div className="text-danger">{errors.firstName.message}</div>}
+        </div>
 
-      <label>Last Name*</label>
-      <input {...register('lastName')} />
-      {errors.lastName && <p>{errors.lastName.message}</p>}
+        <div className="col-md-6 mb-3">
+          <label className="form-label">Last Name*</label>
+          <input className="form-control" {...register('lastName')} />
+          {errors.lastName && <div className="text-danger">{errors.lastName.message}</div>}
+        </div>
 
-      <label>Personal Phone</label>
-      <input {...register('personalPhone')} />
-      {errors.personalPhone && <p>{errors.personalPhone.message}</p>}
+        <div className="col-md-6 mb-3">
+          <label className="form-label">Personal Phone</label>
+          <input className="form-control" {...register('personalPhone')} />
+          {errors.personalPhone && <div className="text-danger">{errors.personalPhone.message}</div>}
+        </div>
 
-      <label>Personal Email</label>
-      <input {...register('personalEmail')} />
-      {errors.personalEmail && <p>{errors.personalEmail.message}</p>}
+        <div className="col-md-6 mb-3">
+          <label className="form-label">Personal Email</label>
+          <input className="form-control" {...register('personalEmail')} />
+          {errors.personalEmail && <div className="text-danger">{errors.personalEmail.message}</div>}
+        </div>
 
-      <label>Emergency Contact Name</label>
-      <input {...register('emergencyContactName')} />
+        <div className="col-md-6 mb-3">
+          <label className="form-label">Emergency Contact Name</label>
+          <input className="form-control" {...register('emergencyContactName')} />
+        </div>
 
-      <label>Emergency Contact Phone</label>
-      <input {...register('emergencyContactPhone')} />
-      {errors.emergencyContactPhone && <p>{errors.emergencyContactPhone.message}</p>}
+        <div className="col-md-6 mb-3">
+          <label className="form-label">Emergency Contact Phone</label>
+          <input className="form-control" {...register('emergencyContactPhone')} />
+          {errors.emergencyContactPhone && (
+            <div className="text-danger">{errors.emergencyContactPhone.message}</div>
+          )}
+        </div>
 
-      <label>Designation*</label>
-      <input {...register('designation')} />
-      {errors.designation && <p>{errors.designation.message}</p>}
+        <div className="col-md-6 mb-3">
+          <label className="form-label">Designation*</label>
+          <input className="form-control" {...register('designation')} />
+          {errors.designation && <div className="text-danger">{errors.designation.message}</div>}
+        </div>
 
-      <label>Department*</label>
-      <input {...register('department')} />
-      {errors.department && <p>{errors.department.message}</p>}
+        <div className="col-md-6 mb-3">
+          <label className="form-label">Department*</label>
+          <input className="form-control" {...register('department')} />
+          {errors.department && <div className="text-danger">{errors.department.message}</div>}
+        </div>
+      </div>
 
-      <label>Permanent Address - Street</label>
-      <input {...register('permanentAddress.street')} />
+      <h5 className="mt-4">Permanent Address</h5>
+      <div className="row">
+        <div className="col-md-12 mb-3">
+          <label className="form-label">Street</label>
+          <input className="form-control" {...register('permanentAddress.street')} />
+        </div>
+      </div>
 
-      <label>Current Address - Street</label>
-      <input {...register('currentAddress.street')} />
+      <h5 className="mt-4">Current Address</h5>
+      <div className="row">
+        <div className="col-md-12 mb-3">
+          <label className="form-label">Street</label>
+          <input className="form-control" {...register('currentAddress.street')} />
+        </div>
+      </div>
 
-      <label>Profile Picture</label>
-      <input
-        type="file"
-        accept="image/*"
-        {...register('profilePicture')}
-      />
+      <div className="mb-4">
+        <label className="form-label">Profile Picture</label>
+        <input type="file" accept="image/*" className="form-control" {...register('profilePicture')} />
+      </div>
 
-      <button type="submit">Create Employee</button>
+      <div className="text-center">
+        <button type="submit" className="btn btn-success w-100">
+          Create Employee
+        </button>
+      </div>
     </form>
   );
 };
